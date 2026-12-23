@@ -12,6 +12,7 @@ import SuperAdminTeachers from './SuperAdminTeachers';
 import {uploadQuestionImage} from './uploadQuestionImage';
 import {uploadQuestionMedia,type OptionalMediaKind} from './uploadQuestionMedia';
 import './teacher.css';
+import {RecorderControls} from './RecorderControls';
 import {quizSound} from './sounds';
 import {gradeTopics,grades,islandData,topicChips,type Question,type Student,type SchoolConfig} from './learning';
 type View='home'|'materi'|'pencapaian'|'quiz'|'result'|'admin'|'teacher';
@@ -249,6 +250,7 @@ export default function App(){
     {view!=='admin'&&view!=='teacher'&&(student?<button className="user-pill" onClick={()=>navigate('pencapaian')}>👦 {student.name.split(' ')[0]}</button>:<button className="user-pill" onClick={()=>setModal(true)}>👤 Masuk Siswa</button>)}
    </div>
   </header>
+  <RecorderControls placement="header" activeOnly={view==='admin'||view==='teacher'}/>
   {error&&<div role="alert" className="flash err"><XCircle size={16}/>{error}<button onClick={()=>setError('')} aria-label="Tutup">×</button></div>}
   {notice&&<div className="flash ok"><CheckCircle2 size={16}/>{notice}<button onClick={()=>setNotice('')} aria-label="Tutup">×</button></div>}
   {view==='home'&&<main>
@@ -264,6 +266,7 @@ export default function App(){
      <section className="map-card map-card-wide" ref={mapRef} id="peta">
       <div className="map-heading"><h2>🧭 Pilih Pulau di Peta</h2><small>Sentuh pin pulau untuk mengerjakan soal Matematika</small></div>
       {student&&<div className="map-sound-controls"><button type="button" aria-pressed={music} onClick={toggleMusic}>{music?<Volume2 size={16}/>:<VolumeX size={16}/>} Musik Latar {music?'Aktif':'Mati'}</button><button type="button" aria-pressed={voice} onClick={toggleNarrator}>{voice?<Headphones size={16}/>:<VolumeX size={16}/>} Narator {voice?'Aktif':'Mati'}</button></div>}
+      <RecorderControls placement="map"/>
       <div className="map-pan-hint" aria-hidden="true">↔ Geser peta ke kanan dan kiri untuk melihat semua pulau</div>
       <div className="map-scroll-area" role="region" aria-label="Peta interaktif Nusantara; geser ke samping untuk melihat semua pulau" tabIndex={0}>
        <IndonesiaMap completed={student?.completed||[]} onSelect={startMission}/>
@@ -291,6 +294,7 @@ export default function App(){
     <button type="button" aria-pressed={voice} onClick={toggleNarrator}>{voice?<Headphones size={17}/>:<VolumeX size={17}/>} Narator {voice?'Aktif':'Mati'}</button>
     <button type="button" aria-pressed={music} onClick={toggleMusic}>{music?<Volume2 size={17}/>:<VolumeX size={17}/>} Musik {music?'Aktif':'Mati'}</button>
    </div>
+   <RecorderControls placement="quiz"/>
    <h2>{questions[questionIndex].question}</h2>
    {questions[questionIndex].imageUrl&&(/^(https:\/\/)/.test(questions[questionIndex].imageUrl!)||questions[questionIndex].imageUrl!.startsWith('/api/question-images/file/'))&&<img className="extra-media" src={questions[questionIndex].imageUrl} alt="Ilustrasi tambahan soal" loading="lazy"/>}
    {questions[questionIndex].videoUrl&&(questions[questionIndex].videoUrl!.startsWith('/api/question-media/file/video/')?<video className="extra-media video" controls preload="metadata" src={questions[questionIndex].videoUrl!} aria-label="Video pendukung soal"/>:videoId(questions[questionIndex].videoUrl!)?<iframe className="extra-media video" src={'https://www.youtube-nocookie.com/embed/'+videoId(questions[questionIndex].videoUrl!)} title="Video pelajaran" allowFullScreen/>:null)}
